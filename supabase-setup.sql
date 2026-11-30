@@ -12,6 +12,8 @@ create table if not exists public.m30_rooms (
   created_at timestamptz not null default now()
 );
 
+alter table public.m30_rooms drop column if exists judge_pin_hash;
+
 create table if not exists public.m30_judge_secrets (
   room_id uuid primary key references public.m30_rooms(id) on delete cascade,
   pin_hash text not null
@@ -142,6 +144,8 @@ begin
  else raise exception 'Aksi juri tidak dikenal'; end if;
  return jsonb_build_object('ok',true);
 end $$;
+
+drop function if exists public.m30_submit_answer(text,uuid,integer,text,boolean);
 
 create or replace function public.m30_submit_answer(p_room_code text,p_player_id uuid,p_question_index integer,p_answer text)
 returns jsonb language plpgsql security definer set search_path=public as $$
