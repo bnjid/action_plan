@@ -5,12 +5,16 @@ create extension if not exists pgcrypto;
 create table if not exists public.m30_rooms (
   id uuid primary key default gen_random_uuid(),
   room_code text not null unique,
-  judge_pin_hash text not null,
   status text not null default 'lobby' check (status in ('lobby','playing','finished')),
   current_question integer not null default 0,
   paused boolean not null default false,
   scores jsonb not null default '{"A":0,"B":0}'::jsonb,
   created_at timestamptz not null default now()
+);
+
+create table if not exists public.m30_judge_secrets (
+  room_id uuid primary key references public.m30_rooms(id) on delete cascade,
+  pin_hash text not null
 );
 
 create table if not exists public.m30_players (
@@ -75,6 +79,7 @@ create table if not exists public.m30_answers (
 );
 
 alter table public.m30_rooms enable row level security;
+alter table public.m30_judge_secrets enable row level security;
 alter table public.m30_players enable row level security;
 alter table public.m30_answers enable row level security;
 
@@ -94,7 +99,8 @@ begin
    v_code := upper(substr(encode(gen_random_bytes(5),'hex'),1,6));
    exit when not exists(select 1 from m30_rooms where room_code=v_code);
  end loop;
- insert into m30_rooms(room_code,judge_pin_hash) values(v_code,encode(digest(p_judge_pin,'sha256'),'hex')) returning id into v_id;
+ insert into m30_rooms(room_code) values(v_code) returning id into v_id;
+ insert into m30_judge_secrets(room_id,pin_hash) values(v_id,encode(digest(p_judge_pin,'sha256'),'hex'));
  return jsonb_build_object('room_id',v_id,'room_code',v_code);
 end $$;
 
@@ -118,7 +124,7 @@ returns jsonb language plpgsql security definer set search_path=public, extensio
 declare v_room m30_rooms%rowtype; v_newscore jsonb;
 begin
  select * into v_room from m30_rooms where room_code=upper(trim(p_room_code)) for update;
- if not found or v_room.judge_pin_hash<>encode(digest(p_pin,'sha256'),'hex') then raise exception 'Room/PIN juri tidak valid'; end if;
+ if not found or not exists(select 1 from m30_judge_secrets where room_id=v_room.id and pin_hash=encode(digest(p_pin,'sha256'),'hex')) then raise exception 'Room/PIN juri tidak valid'; end if;
  if p_action='start' then
    if (select count(*) from m30_players where room_id=v_room.id and team='A')=0 or
       (select count(*) from m30_players where room_id=v_room.id and team='B')=0 then raise exception 'Kedua tim harus memiliki anggota'; end if;
@@ -137,9 +143,9 @@ begin
  return jsonb_build_object('ok',true);
 end $$;
 
-create or replace function public.m30_submit_answer(p_room_code text,p_player_id uuid,p_question_index integer,p_answer text,p_correct boolean)
+create or replace function public.m30_submit_answer(p_room_code text,p_player_id uuid,p_question_index integer,p_answer text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare v_room m30_rooms%rowtype; v_player m30_players%rowtype; v_pts int:=0; v_next jsonb; v_expected text; v_is_correct boolean;
+declare v_room m30_rooms%rowtype; v_player m30_players%rowtype; v_pts int:=0; v_next jsonb; v_expected text; v_is_correct boolean; v_team_count int; v_expected_order int; v_expected_team text;
 begin
  select * into v_room from m30_rooms where room_code=upper(trim(p_room_code)) for update;
  if not found or v_room.status<>'playing' then raise exception 'Permainan belum aktif'; end if;
@@ -147,6 +153,11 @@ begin
  if p_question_index<>v_room.current_question then raise exception 'Soal sudah berganti'; end if;
  select * into v_player from m30_players where id=p_player_id and room_id=v_room.id;
  if not found then raise exception 'Peserta tidak valid'; end if;
+ v_expected_team := case when (p_question_index % 2)=0 then 'A' else 'B' end;
+ select count(*) into v_team_count from m30_players where room_id=v_room.id and team=v_expected_team;
+ if v_team_count=0 then raise exception 'Anggota tim belum tersedia'; end if;
+ v_expected_order := ((p_question_index / 2) % v_team_count)+1;
+ if v_player.team<>v_expected_team or v_player.turn_order<>v_expected_order then raise exception 'Belum giliran peserta ini'; end if;
  if exists(select 1 from m30_answers where room_id=v_room.id and player_id=p_player_id and question_index=p_question_index) then raise exception 'Jawaban sudah dikirim'; end if;
  select correct_answer into v_expected from m30_question_keys where question_index=p_question_index;
  v_is_correct := trim(p_answer)=v_expected;
@@ -162,7 +173,7 @@ end $$;
 grant execute on function public.m30_create_room(text) to anon, authenticated;
 grant execute on function public.m30_join_room(text,text,text) to anon, authenticated;
 grant execute on function public.m30_judge_action(text,text,text,jsonb) to anon, authenticated;
-grant execute on function public.m30_submit_answer(text,uuid,integer,text,boolean) to anon, authenticated;
+grant execute on function public.m30_submit_answer(text,uuid,integer,text) to anon, authenticated;
 
 do $$ begin
  alter publication supabase_realtime add table public.m30_rooms;
