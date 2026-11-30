@@ -84,6 +84,7 @@ alter table public.m30_rooms enable row level security;
 alter table public.m30_judge_secrets enable row level security;
 alter table public.m30_players enable row level security;
 alter table public.m30_answers enable row level security;
+alter table public.m30_question_keys enable row level security;
 
 drop policy if exists "room realtime read" on public.m30_rooms;
 create policy "room realtime read" on public.m30_rooms for select to anon, authenticated using (true);
