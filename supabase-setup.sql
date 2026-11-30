@@ -94,7 +94,7 @@ drop policy if exists "answers realtime read" on public.m30_answers;
 create policy "answers realtime read" on public.m30_answers for select to anon, authenticated using (true);
 
 create or replace function public.m30_create_room()
-returns jsonb language plpgsql security definer set search_path=public, extensions as $
+returns jsonb language plpgsql security definer set search_path=public, extensions as $function$
 declare v_code text; v_id uuid;
 begin
  loop
@@ -103,7 +103,7 @@ begin
  end loop;
  insert into m30_rooms(room_code) values(v_code) returning id into v_id;
  return jsonb_build_object('room_id',v_id,'room_code',v_code);
-end $$;
+end $function$;
 
 create or replace function public.m30_join_room(p_room_code text,p_name text,p_team text)
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -121,7 +121,7 @@ begin
 end $$;
 
 create or replace function public.m30_start_game(p_room_code text)
-returns jsonb language plpgsql security definer set search_path=public as $
+returns jsonb language plpgsql security definer set search_path=public as $function$
 declare v_room m30_rooms%rowtype; v_a int; v_b int;
 begin
  select * into v_room from m30_rooms where room_code=upper(trim(p_room_code)) for update;
@@ -132,7 +132,7 @@ begin
  if v_a<>v_b then raise exception 'Jumlah anggota kedua tim harus sama sebelum mulai'; end if;
  update m30_rooms set status='playing',current_question=0,paused=false where id=v_room.id;
  return jsonb_build_object('ok',true);
-end $;
+end $function$;
 
 create or replace function public.m30_judge_action(p_room_code text,p_pin text,p_action text,p_payload jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path=public, extensions as $$
