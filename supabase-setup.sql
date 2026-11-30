@@ -25,6 +25,43 @@ create table if not exists public.m30_players (
   unique(room_id, team, turn_order)
 );
 
+create table if not exists public.m30_question_keys (
+  question_index integer primary key check (question_index between 0 and 29),
+  correct_answer text not null
+);
+insert into public.m30_question_keys(question_index,correct_answer) values
+(0,'15'),
+(1,'9'),
+(2,'2'),
+(3,'24'),
+(4,'9'),
+(5,'1'),
+(6,'15'),
+(7,'20'),
+(8,'2'),
+(9,'11'),
+(10,'65'),
+(11,'55'),
+(12,'1'),
+(13,'72'),
+(14,'12'),
+(15,'2'),
+(16,'54'),
+(17,'80'),
+(18,'1'),
+(19,'58'),
+(20,'400'),
+(21,'355'),
+(22,'2'),
+(23,'360'),
+(24,'80'),
+(25,'1'),
+(26,'377'),
+(27,'450'),
+(28,'1'),
+(29,'255')
+on conflict(question_index) do update set correct_answer=excluded.correct_answer;
+
 create table if not exists public.m30_answers (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references public.m30_rooms(id) on delete cascade,
@@ -102,7 +139,7 @@ end $$;
 
 create or replace function public.m30_submit_answer(p_room_code text,p_player_id uuid,p_question_index integer,p_answer text,p_correct boolean)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare v_room m30_rooms%rowtype; v_player m30_players%rowtype; v_pts int:=0; v_next jsonb;
+declare v_room m30_rooms%rowtype; v_player m30_players%rowtype; v_pts int:=0; v_next jsonb; v_expected text; v_is_correct boolean;
 begin
  select * into v_room from m30_rooms where room_code=upper(trim(p_room_code)) for update;
  if not found or v_room.status<>'playing' then raise exception 'Permainan belum aktif'; end if;
@@ -111,13 +148,15 @@ begin
  select * into v_player from m30_players where id=p_player_id and room_id=v_room.id;
  if not found then raise exception 'Peserta tidak valid'; end if;
  if exists(select 1 from m30_answers where room_id=v_room.id and player_id=p_player_id and question_index=p_question_index) then raise exception 'Jawaban sudah dikirim'; end if;
- if p_correct then v_pts:=10; end if;
- insert into m30_answers(room_id,player_id,question_index,answer,is_correct,points) values(v_room.id,p_player_id,p_question_index,left(p_answer,200),p_correct,v_pts);
+ select correct_answer into v_expected from m30_question_keys where question_index=p_question_index;
+ v_is_correct := trim(p_answer)=v_expected;
+ if v_is_correct then v_pts:=10; end if;
+ insert into m30_answers(room_id,player_id,question_index,answer,is_correct,points) values(v_room.id,p_player_id,p_question_index,left(p_answer,200),v_is_correct,v_pts);
  if v_pts>0 then
    v_next:=jsonb_set(v_room.scores,array[v_player.team],to_jsonb(coalesce((v_room.scores->>v_player.team)::int,0)+v_pts));
    update m30_rooms set scores=v_next where id=v_room.id;
  end if;
- return jsonb_build_object('ok',true,'correct',p_correct,'points',v_pts);
+ return jsonb_build_object('ok',true,'correct',v_is_correct,'points',v_pts);
 end $$;
 
 grant execute on function public.m30_create_room(text) to anon, authenticated;
