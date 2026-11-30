@@ -13,7 +13,73 @@ button,input{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1200px;
 #game{padding-top:8px}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:15px}.score{border:1px solid var(--line);border-radius:18px;padding:15px;background:#142238;position:relative;overflow:hidden}.score.a{border-top:3px solid var(--blue)}.score.b{border-top:3px solid var(--pink)}.score h3{margin:0 0 3px;font-size:14px}.score .big{font-size:34px;font-weight:950;letter-spacing:-1px}.score .sub{font-size:11px;color:var(--muted)}.score .bar{height:7px;background:#08111e;border-radius:9px;margin-top:10px;overflow:hidden}.score .fill{height:100%;width:0%;background:var(--blue);border-radius:9px;transition:width .35s}.score.b .fill{background:var(--pink)}.vs{align-self:center;color:var(--gold);font-size:12px;font-weight:950;letter-spacing:2px}.statusline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px}.progress{height:6px;background:#1a2a40;border-radius:9px;overflow:hidden;flex:1;max-width:400px}.progress>div{height:100%;background:linear-gradient(90deg,var(--gold),#ff8e55);width:0%;transition:width .3s}.battle{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}.question-panel{background:linear-gradient(145deg,#192b43,#101b2c);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);min-height:420px;display:flex;flex-direction:column;justify-content:space-between}.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px}.qbadge{font-size:11px;letter-spacing:1.2px;font-weight:900;color:var(--gold);background:#f4bd5513;border:1px solid #735b32;padding:7px 10px;border-radius:99px}.turn{font-size:12px;color:var(--muted)}.question{font-size:clamp(25px,4vw,42px);font-weight:850;line-height:1.2;letter-spacing:-1px;text-align:center;margin:34px auto;max-width:760px}.question .math{color:var(--gold);white-space:nowrap}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:720px;width:100%;margin:0 auto}.answer{padding:15px 12px;border-radius:13px;border:1px solid #3a4f6c;background:#1b2d45;color:white;font-weight:800;font-size:16px;text-align:center}.answer:hover{border-color:var(--gold);background:#263b57}.answer.correct{background:#14563f;border-color:var(--green)}.answer.wrong{background:#612b39;border-color:var(--red)}.answer:disabled{cursor:default;opacity:.85}.numeric{display:flex;gap:8px;max-width:430px;margin:0 auto;width:100%}.numeric input{text-align:center;font-size:24px;font-weight:800}.side{display:flex;flex-direction:column;gap:12px}.side .panel{padding:16px}.side h4{margin:0 0 12px;font-size:13px}.turn-card{display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:950;background:#243c59;color:var(--gold)}.turn-card small{color:var(--muted);display:block;margin-top:3px}.queue{display:flex;flex-direction:column;gap:7px;max-height:225px;overflow:auto}.qrow{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:9px;background:#ffffff08;font-size:11px;color:#c8d4e4}.qrow.active{outline:1px solid var(--gold);background:#f4bd5512}.qrow.done{opacity:.4}.feedback{margin-top:14px;padding:13px 15px;border-radius:13px;font-size:13px;line-height:1.5}.feedback.good{background:#123d31;border:1px solid #27785c;color:#b9f4dc}.feedback.bad{background:#47232e;border:1px solid #8e4053;color:#ffd4dc}.game-controls{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}.end{text-align:center;padding:35px 20px}.winner{font-size:clamp(34px,6vw,60px);font-weight:1000;letter-spacing:-2px;margin:15px 0}.winner.blue{color:var(--blue)}.winner.pink{color:var(--pink)}.winner.gold{color:var(--gold)}.end p{color:var(--muted);line-height:1.6}.finalscores{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:22px}.finalbox{padding:18px 24px;background:#17263b;border:1px solid var(--line);border-radius:16px;min-width:150px}.finalbox strong{display:block;font-size:34px}.footer{text-align:center;color:#72839b;font-size:11px;padding:24px 0 10px}.modal{position:fixed;inset:0;background:#050a12dd;display:grid;place-items:center;padding:18px;z-index:5}.modalbox{max-width:480px;width:100%;background:#17263b;border:1px solid #3a4c65;border-radius:20px;padding:24px;box-shadow:0 25px 80px #0008}.modalbox h3{margin:0 0 10px}.modalbox p{color:var(--muted);line-height:1.55;font-size:13px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 @media(max-width:800px){.battle{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.question-panel{min-height:380px}.scoreboard{grid-template-columns:1fr auto 1fr}.score .big{font-size:27px}}
 @media(max-width:560px){.wrap{padding:14px}.grid2{grid-template-columns:1fr}.hero{padding:22px 5px}.hero h2{letter-spacing:-1.5px}.score{padding:11px}.score .big{font-size:23px}.score h3{font-size:12px}.battle{display:flex;flex-direction:column}.side{display:flex}.answers{grid-template-columns:1fr}.question{margin:24px auto}.join-form{flex-direction:column}.join-form .btn{width:100%}.statusline{flex-wrap:wrap}.progress{order:3;max-width:none;flex-basis:100%}}
-</style>
+
+/* TIKTOK-INSPIRED CHALLENGE MODE */
+#game{max-width:1100px;margin:0 auto;padding-top:0}
+#game .scoreboard{max-width:760px;margin:0 auto 12px;gap:9px}
+#game .score{padding:10px 14px;border-radius:14px;background:#101b2b}
+#game .score .big{font-size:27px}
+#game .score .bar{height:5px;margin-top:6px}
+#game .statusline{max-width:760px;margin:10px auto 14px}
+#game .battle{display:flex;justify-content:center;align-items:stretch;gap:13px;max-width:760px;margin:0 auto}
+#game .question-panel{width:min(100%,500px);height:min(69vh,690px);min-height:570px;aspect-ratio:9/13;flex:none;position:relative;overflow:hidden;border:1px solid #40516a;border-radius:26px;padding:24px 22px 20px;background:
+ radial-gradient(ellipse at 20% 12%,#24527b 0,transparent 37%),
+ radial-gradient(ellipse at 90% 75%,#692b50 0,transparent 38%),
+ linear-gradient(155deg,#101b2c 0%,#172940 48%,#101827 100%);
+ box-shadow:0 25px 80px #0008;isolation:isolate}
+#game .question-panel:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.2;background-image:linear-gradient(135deg,transparent 49.5%,#ffffff16 50%,transparent 50.5%);background-size:34px 34px}
+#game .question-panel:after{content:"MISSION 30  •  LIVE CHALLENGE";position:absolute;top:18px;left:22px;font-size:9px;letter-spacing:2px;font-weight:900;color:#ffffff80}
+#game .question-panel>div:first-child{display:flex;flex-direction:column;flex:1;justify-content:space-between;padding-top:18px}
+#game .qtop{margin-top:14px}
+#game .qbadge{background:#ffffff16;border-color:#ffffff35;color:#ffe0a0;backdrop-filter:blur(10px)}
+#game .turn{background:#ffffff14;border:1px solid #ffffff25;border-radius:99px;padding:7px 10px;color:#fff;font-weight:800}
+#game .question{font-size:clamp(29px,4vw,46px);line-height:1.14;letter-spacing:-1.5px;text-shadow:0 3px 24px #0007;margin:25px auto 32px;max-width:430px}
+#game .answers{display:flex;flex-direction:column;gap:10px;max-width:420px}
+#game .answer{position:relative;text-align:left;padding:15px 16px 15px 48px;border-radius:14px;background:#ffffffed;color:#172236;border:1px solid #ffffff;box-shadow:0 6px 18px #0002;font-size:15px;min-height:52px;transition:transform .15s,background .15s}
+#game .answer:before{content:"";position:absolute;left:15px;top:50%;transform:translateY(-50%);width:23px;height:23px;border-radius:8px;background:#e9eef5;color:#263c59;display:grid;place-items:center}
+#game .answer:nth-child(1):before{content:"A"}#game .answer:nth-child(2):before{content:"B"}#game .answer:nth-child(3):before{content:"C"}#game .answer:nth-child(4):before{content:"D"}
+#game .answer:hover{transform:translateX(3px);background:#fff}
+#game .answer.correct{background:#bdf5dd;color:#123c2d;border-color:#55d6a3}
+#game .answer.wrong{background:#ffd3dc;color:#572333;border-color:#ff718b}
+#game .numeric{max-width:420px}
+#game .numeric input{background:#ffffffed;color:#172236;border:2px solid #ffffff;font-size:27px;border-radius:14px}
+#game .numeric input::placeholder{color:#77869a}
+#game .feedback{margin-top:12px;max-width:420px;margin-left:auto;margin-right:auto;font-weight:750}
+#game .game-controls{margin-top:12px;position:relative;z-index:2}
+#game .game-controls .btn-ghost{background:#ffffff18;border-color:#ffffff30;color:#fff}
+#game .side{width:105px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#game .side .panel{padding:12px 9px;border-radius:16px;background:#142238d9;text-align:center}
+#game .side h4{font-size:9px;letter-spacing:1px;color:#a9bad0}
+#game .turn-card{flex-direction:column;gap:6px}
+#game .turn-card b{font-size:11px;overflow-wrap:anywhere}
+#game .turn-card small{font-size:9px;line-height:1.35}
+#game .avatar{width:43px;height:43px;border-radius:50%;font-size:13px;border:2px solid var(--gold);box-shadow:0 0 0 4px #f4bd5520}
+#game .queue{max-height:190px}
+#game .qrow{font-size:9px;padding:7px 5px;display:block;text-align:left;overflow-wrap:anywhere}
+#game .qrow b{display:block;color:var(--gold);margin-top:3px;font-size:8px}
+#game .question-panel,#game .question-panel .question{animation:challengeIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes challengeIn{from{opacity:.5;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){
+ #game .scoreboard{gap:6px}
+ #game .score{padding:8px}
+ #game .score .big{font-size:22px}
+ #game .battle{gap:7px}
+ #game .question-panel{width:min(calc(100vw - 105px),500px);height:min(72vh,690px);min-height:530px;padding:20px 14px 15px}
+ #game .question{font-size:clamp(25px,6vw,38px);margin:20px auto}
+ #game .side{width:82px}
+ #game .side .panel{padding:9px 5px}
+ #game .answer{font-size:13px;padding:13px 10px 13px 42px;min-height:46px}
+ #game .statusline{padding:0 5px}
+}
+@media(max-width:430px){
+ #game .question-panel{width:calc(100vw - 94px);min-height:500px;height:70vh;padding:18px 10px 12px;border-radius:19px}
+ #game .side{width:78px}
+ #game .question{font-size:25px}
+ #game .qbadge{font-size:9px}
+ #game .turn{font-size:9px;padding:6px}
+ #game .answer{font-size:12px}
+}
+\n</style>
 </head>
 <body>
 <div class="wrap">
@@ -40,8 +106,8 @@ button,input{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1200px;
   <aside class="side"><div class="panel"><h4>PEMAIN YANG BERTUGAS</h4><div class="turn-card"><div class="avatar" id="playerAvatar">01</div><div><b id="playerName">Nama pemain</b><small id="playerTeam">Tim Biru · Pemain 1</small></div></div></div><div class="panel"><h4>URUTAN BERIKUTNYA</h4><div class="queue" id="queue"></div></div></aside>
  </div>
 </section>
-<section id="result" class="panel end hidden"><div class="eyebrow">MISSION COMPLETE</div><div class="winner gold" id="winnerText">WINNER</div><p id="resultText">Hasil pertandingan</p><div class="finalscores"><div class="finalbox"><span>Tim Biru</span><strong id="finalA" style="color:var(--blue)">0</strong><small id="correctA">0 benar</small></div><div class="finalbox"><span>Tim Merah</span><strong id="finalB" style="color:var(--pink)">0</strong><small id="correctB">0 benar</small></div></div><p><b>REFLEKSI STRATEGI</b><br>Apakah komposisi dan urutan anggota membantu tim? Apakah setiap anggota mendapat kesempatan berkontribusi? Apa yang akan diperbaiki pada strategi berikutnya?</p><button class="btn btn-gold" onclick="location.reload()">MAIN LAGI ↻</button></section>
-<div class="footer">MISSION 30 · ACTION PLAN LEARNING GAME · Think strategically. Act together.</div>
+<section id="result" class="panel end hidden"><div class="eyebrow">MISSION COMPLETE · FINAL SCORE</div><div class="winner gold" id="winnerText">WINNER</div><p id="resultText">Hasil pertandingan</p><div class="finalscores"><div class="finalbox"><span>Tim Biru</span><strong id="finalA" style="color:var(--blue)">0</strong><small id="correctA">0 benar</small></div><div class="finalbox"><span>Tim Merah</span><strong id="finalB" style="color:var(--pink)">0</strong><small id="correctB">0 benar</small></div></div><p><b>REFLEKSI STRATEGI</b><br>Apakah komposisi dan urutan anggota membantu tim? Apakah setiap anggota mendapat kesempatan berkontribusi? Apa yang akan diperbaiki pada strategi berikutnya?</p><button class="btn btn-gold" onclick="location.reload()">MAIN LAGI ↻</button></section>
+<div class="footer">MISSION 30 · ACTION PLAN LEARNING GAME · Challenge mode inspired by short-video interfaces.</div>
 </div>
 <div class="modal hidden" id="modal"><div class="modalbox"><h3 id="modalTitle">Konfirmasi</h3><p id="modalText"></p><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Batal</button><button class="btn btn-gold" id="modalOk">Lanjutkan</button></div></div></div>
 <script>
