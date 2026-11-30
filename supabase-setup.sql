@@ -120,6 +120,28 @@ begin
  return jsonb_build_object('player_id',v_player,'room_id',v_room.id,'team',p_team,'turn_order',v_count+1);
 end $$;
 
+create or replace function public.m30_join_game(p_name text,p_team text)
+returns jsonb language plpgsql security definer set search_path=public as $function$
+declare v_room m30_rooms%rowtype; v_player uuid; v_count int;
+begin
+ insert into m30_rooms(room_code) values('ARENA30') on conflict(room_code) do nothing;
+ select * into v_room from m30_rooms where room_code='ARENA30' for update;
+ if v_room.status='finished' then
+   delete from m30_answers where room_id=v_room.id;
+   delete from m30_players where room_id=v_room.id;
+   update m30_rooms set status='lobby',current_question=0,paused=false,scores='{"A":0,"B":0}'::jsonb where id=v_room.id returning * into v_room;
+ end if;
+ if v_room.status<>'lobby' then raise exception 'Permainan sedang berlangsung. Silakan bergabung pada sesi berikutnya.'; end if;
+ if p_team not in ('A','B') then raise exception 'Tim tidak valid'; end if;
+ if length(trim(coalesce(p_name,'')))<2 or length(trim(p_name))>24 then raise exception 'Nama harus 2-24 karakter'; end if;
+ if exists(select 1 from m30_players where room_id=v_room.id and lower(display_name)=lower(trim(p_name))) then raise exception 'Nama sudah digunakan. Gunakan nama berbeda.'; end if;
+ select count(*) into v_count from m30_players where room_id=v_room.id and team=p_team;
+ if v_count>=10 then raise exception 'Tim sudah penuh (maksimal 10 pemain)'; end if;
+ insert into m30_players(room_id,display_name,team,turn_order) values(v_room.id,trim(p_name),p_team,v_count+1) returning id into v_player;
+ return jsonb_build_object('player_id',v_player,'room_id',v_room.id,'room_code',v_room.room_code,'team',p_team,'turn_order',v_count+1);
+end $function$;
+grant execute on function public.m30_join_game(text,text) to anon, authenticated;
+
 create or replace function public.m30_start_game(p_room_code text)
 returns jsonb language plpgsql security definer set search_path=public as $function$
 declare v_room m30_rooms%rowtype; v_a int; v_b int;
